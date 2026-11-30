@@ -1,3 +1,8 @@
 #build files
 imageengine
 test_runner
+test_runner
+test_runner_image
+test_runner_huffman
+test_runner_deflate
+test_runner_bitreader

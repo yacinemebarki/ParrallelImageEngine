@@ -68,6 +68,18 @@ Build and run the complete GoogleTest suite:
 make test
 ```
 
+Run tests from a single test file (for example, `test/test_deflate.cpp`):
+
+```bash
+make test_deflate
+```
+
+The equivalent compact target is also available:
+
+```bash
+make testdeflate
+```
+
 You can run the test binary directly for filtered or verbose output:
 
 ```bash
