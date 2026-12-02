@@ -67,10 +67,46 @@ const std::vector<uint8_t>& Huffman::getLiteralLength() const {
     return literalLength;
 }
 
+uint8_t Huffman::getLiteralLength(std::size_t index) const {
+    return literalLength.at(index);
+}
+
 const std::vector<uint16_t>& Huffman::getCount() const {
     return count;
 }
 
+uint16_t Huffman::getCount(std::size_t index) const {
+    return count.at(index);
+}
+
 const std::vector<Huffman::Code>& Huffman::getLiteralCode() const {
     return literalCode;
+}
+
+const Huffman::Code& Huffman::getLiteralCode(std::size_t index) const {
+    return literalCode.at(index);
+}
+
+void Huffman::setLiteralLength(const std::vector<uint8_t>& lengths) {
+    literalLength = lengths;
+}
+
+void Huffman::setLiteralLength(std::size_t index, uint8_t length) {
+    literalLength.at(index) = length;
+}
+
+void Huffman::setCount(const std::vector<uint16_t>& counts) {
+    count = counts;
+}
+
+void Huffman::setCount(std::size_t index, uint16_t countValue) {
+    count.at(index) = countValue;
+}
+
+void Huffman::setLiteralCode(const std::vector<Code>& codes) {
+    literalCode = codes;
+}
+
+void Huffman::setLiteralCode(std::size_t index, const Code& code) {
+    literalCode.at(index) = code;
 }
