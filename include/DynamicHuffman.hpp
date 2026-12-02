@@ -5,6 +5,7 @@
 class DynamicHuffman{
 public:
     explicit DynamicHuffman();
+    ~DynamicHuffman();
     
     void readHeader(BitReader& reader);
     void generateCodeLengthTree(BitReader& reader);

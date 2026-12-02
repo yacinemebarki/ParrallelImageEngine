@@ -87,6 +87,10 @@ const Huffman::Code& Huffman::getLiteralCode(std::size_t index) const {
     return literalCode.at(index);
 }
 
+uint8_t Huffman::getMaxCodeLength() const {
+    return maxCodeLength;
+}
+
 void Huffman::setLiteralLength(const std::vector<uint8_t>& lengths) {
     literalLength = lengths;
 }
@@ -105,6 +109,10 @@ void Huffman::setCount(std::size_t index, uint16_t countValue) {
 
 void Huffman::setLiteralCode(const std::vector<Code>& codes) {
     literalCode = codes;
+}
+
+void Huffman::setMaxCodeLength(uint8_t value) {
+    maxCodeLength = value;
 }
 
 void Huffman::setLiteralCode(std::size_t index, const Code& code) {

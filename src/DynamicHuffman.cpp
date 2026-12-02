@@ -1,8 +1,18 @@
 #include "../include/DynamicHuffman.hpp"
+#include "../include/FixedHuffman.hpp"
+#include <stdexcept>
 
-
-DynamicHuffman:: DynamicHuffman()
+DynamicHuffman::DynamicHuffman()
+    : codeLengthTree(new FixedHuffman(19, 7)),
+      literalLengthTree(new FixedHuffman(288, 15)),
+      distanceTree(new FixedHuffman(32, 15))
 {
+}
+
+DynamicHuffman::~DynamicHuffman() {
+    delete codeLengthTree;
+    delete literalLengthTree;
+    delete distanceTree;
 }
 
 void DynamicHuffman::readHeader(BitReader& reader) {
@@ -18,6 +28,7 @@ void DynamicHuffman::generateCodeLengthTree(BitReader& reader) {
         codeLength[CODE_LENGTH_ORDER[i]] = reader.readBits(3);
     }
 
+    codeLengthTree->setMaxCodeLength(7);
     codeLengthTree->setLiteralLength(codeLength);
     codeLengthTree->generateLiteralCode();
 }
@@ -66,4 +77,23 @@ void DynamicHuffman::decodeCodeLengths(BitReader& reader) {
             throw std::runtime_error("Invalid code length symbol");
         }
     }
+
+    for(int i = hlit; i < hlit + hdist; i++) {
+        dynamicDistance.push_back(dynamicLiteralLength[i]);
+    }
+    
+    for(int i = 0; i < hdist; i++) {
+        dynamicLiteralLength.pop_back();
+    }
+}
+
+void DynamicHuffman::generateTrees() {
+    literalLengthTree->setMaxCodeLength(15);
+    distanceTree->setMaxCodeLength(15);
+
+    literalLengthTree->setLiteralLength(dynamicLiteralLength);
+    literalLengthTree->generateLiteralCode();
+
+    distanceTree->setLiteralLength(dynamicDistance);
+    distanceTree->generateLiteralCode(); 
 }
