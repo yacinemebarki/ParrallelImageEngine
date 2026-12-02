@@ -35,9 +35,10 @@ public:
     uint16_t searchSymbol(uint16_t code, uint16_t length) const;
 
 protected:
-    explicit Huffman(std::size_t literalCount);
+    explicit Huffman(std::size_t literalCount, uint8_t maxCodeLength);
 
     std::vector<uint8_t> literalLength;
     std::vector<uint16_t> count;
     std::vector<Code> literalCode;
+    uint8_t maxCodeLength;
 };

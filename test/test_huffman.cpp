@@ -3,7 +3,7 @@
 #include "FixedHuffman.hpp"
 
 TEST(HuffmanTest, FixedTreeGeneratesCodeLengthsAndCodes) {
-    FixedHuffman huffman(288);
+    FixedHuffman huffman(288, 15);
 
     huffman.generateLiteral();
     huffman.generateLiteralCode();

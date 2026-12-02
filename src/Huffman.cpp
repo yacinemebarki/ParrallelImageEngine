@@ -2,8 +2,8 @@
 #include <algorithm>
 #include <stdexcept>
 
-Huffman::Huffman(std::size_t literalCount)
-    : literalLength(literalCount), count(16, 0)
+Huffman::Huffman(std::size_t literalCount, uint8_t maxCodeLength)
+    : literalLength(literalCount), maxCodeLength(maxCodeLength), count(16, 0)
 {
 }
 
@@ -49,7 +49,7 @@ uint16_t Huffman::decodeSymbol(BitReader& reader) const {
     uint16_t currentCode = 0;
     uint16_t currentLength = 0;
     
-    while(currentLength < 15) {
+    while(currentLength < maxCodeLength) {
         currentCode = (currentCode << 1) | reader.readBits(1);
         currentLength++;
 

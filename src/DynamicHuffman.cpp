@@ -21,3 +21,49 @@ void DynamicHuffman::generateCodeLengthTree(BitReader& reader) {
     codeLengthTree->setLiteralLength(codeLength);
     codeLengthTree->generateLiteralCode();
 }
+
+void DynamicHuffman::decodeCodeLengths(BitReader& reader) {
+
+    while(dynamicLiteralLength.size() < hdist + hlit) {
+        uint16_t symbol = codeLengthTree->decodeSymbol(reader);
+
+        if(symbol <= 15) {
+            dynamicLiteralLength.push_back(symbol);
+        }
+        else if(symbol == 16) {
+
+            if(dynamicLiteralLength.empty())
+                throw std::runtime_error("Invalid repeat code 16");
+
+            uint16_t extra = 3 + reader.readBits(2);
+            if(dynamicLiteralLength.size() + extra > hlit + hdist)
+                throw std::runtime_error("Too many code lengths");
+
+            for(int i = 0; i < extra; i++) {
+                dynamicLiteralLength.push_back(dynamicLiteralLength.back());
+            }
+        }
+        else if (symbol == 17) {
+            uint16_t extra = 3 + reader.readBits(3);
+            if(dynamicLiteralLength.size() + extra > hlit + hdist)
+                throw std::runtime_error("Too many code lengths");
+
+            for(int i = 0; i < extra; i++) {
+                dynamicLiteralLength.push_back(0);
+            }
+        }
+        else if (symbol == 18) {
+            uint16_t extra = 11 + reader.readBits(7);
+            if(dynamicLiteralLength.size() + extra > hlit + hdist)
+                throw std::runtime_error("Too many code lengths");
+
+            for(int i = 0; i < extra; i++) {
+                dynamicLiteralLength.push_back(0);
+            }
+        }
+
+        else {
+            throw std::runtime_error("Invalid code length symbol");
+        }
+    }
+}

@@ -47,8 +47,8 @@ TEST(ZlibHeaderTest, InvalidWindowSize) {
 TEST(DeflateTest, StoredBlock) {
     const std::vector<uint8_t> data = {0x01};
     BitReader reader(data);
-    FixedHuffman huffman(288);
-    FixedHuffman distance(32);
+    FixedHuffman huffman(288, 15);
+    FixedHuffman distance(32, 15);
     Deflate deflate(reader, huffman, distance);
 
     const Deflate::Block block = deflate.inspectBlock();
@@ -60,8 +60,8 @@ TEST(DeflateTest, StoredBlock) {
 TEST(DeflateTest, FixedHuffmanBlock) {
     const std::vector<uint8_t> data = {0x03};
     BitReader reader(data);
-    FixedHuffman huffman(288);
-    FixedHuffman distance(32);
+    FixedHuffman huffman(288, 15);
+    FixedHuffman distance(32, 15);
     Deflate deflate(reader, huffman, distance);
 
     const Deflate::Block block = deflate.inspectBlock();
@@ -73,8 +73,8 @@ TEST(DeflateTest, FixedHuffmanBlock) {
 TEST(DeflateTest, DynamicHuffmanBlock) {
     const std::vector<uint8_t> data = {0x05};
     BitReader reader(data);
-    FixedHuffman huffman(288);
-    FixedHuffman distance(32);
+    FixedHuffman huffman(288, 15);
+    FixedHuffman distance(32, 15);
     Deflate deflate(reader, huffman, distance);
 
     const Deflate::Block block = deflate.inspectBlock();
@@ -86,8 +86,8 @@ TEST(DeflateTest, DynamicHuffmanBlock) {
 TEST(DeflateTest, ReservedBlock) {
     const std::vector<uint8_t> data = {0x07};
     BitReader reader(data);
-    FixedHuffman huffman(288);
-    FixedHuffman distance(32);
+    FixedHuffman huffman(288, 15);
+    FixedHuffman distance(32, 15);
     Deflate deflate(reader, huffman, distance);
 
     EXPECT_THROW(deflate.inspectBlock(), std::runtime_error);
@@ -96,8 +96,8 @@ TEST(DeflateTest, ReservedBlock) {
 TEST(DeflateTest, EmptyData) {
     const std::vector<uint8_t> data;
     BitReader reader(data);
-    FixedHuffman huffman(288);
-    FixedHuffman distance(32);
+    FixedHuffman huffman(288, 15);
+    FixedHuffman distance(32, 15);
     Deflate deflate(reader, huffman, distance);
 
     EXPECT_THROW(deflate.inspectBlock(), std::out_of_range);
@@ -108,8 +108,8 @@ TEST(DeflateTest, DecompressesStoredBlock) {
         0x01, 0x05, 0x00, 0xFA, 0xFF, 0x48, 0x65, 0x6C, 0x6C, 0x6F
     };
     BitReader reader(data);
-    FixedHuffman huffman(288);
-    FixedHuffman distance(32);
+    FixedHuffman huffman(288, 15);
+    FixedHuffman distance(32, 15);
     Deflate deflate(reader, huffman, distance);
 
     EXPECT_EQ(deflate.decompress(), (std::vector<uint8_t>{'H', 'e', 'l', 'l', 'o'}));
@@ -120,8 +120,8 @@ TEST(DeflateTest, StoredBlockAppendsToExistingOutput) {
         0x01, 0x05, 0x00, 0xFA, 0xFF, 0x48, 0x65, 0x6C, 0x6C, 0x6F
     };
     BitReader reader(data);
-    FixedHuffman huffman(288);
-    FixedHuffman distance(32);
+    FixedHuffman huffman(288, 15);
+    FixedHuffman distance(32, 15);
     Deflate deflate(reader, huffman, distance);
     deflate.inspectBlock();
 
@@ -136,8 +136,8 @@ TEST(DeflateTest, DecompressesFixedHuffmanBlock) {
         0xF3, 0x48, 0xCD, 0xC9, 0xC9, 0x07, 0x00
     };
     BitReader reader(compressed);
-    FixedHuffman literalTree(288);
-    FixedHuffman distanceTree(32);
+    FixedHuffman literalTree(288, 15);
+    FixedHuffman distanceTree(32, 15);
     literalTree.generateLiteral();
     literalTree.generateLiteralCode();
     distanceTree.generateLiteralCode();

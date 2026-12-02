@@ -1,7 +1,7 @@
 #include "../include/FixedHuffman.hpp"
 
-FixedHuffman::FixedHuffman(std::size_t litteralCount)
-    : Huffman(litteralCount)
+FixedHuffman::FixedHuffman(std::size_t litteralCount, uint8_t maxCodeLength)
+    : Huffman(litteralCount, maxCodeLength)
 {
     if(litteralCount == 32) {
         std::fill(literalLength.begin(), literalLength.end(), 5);
