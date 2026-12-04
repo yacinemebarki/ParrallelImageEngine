@@ -15,7 +15,6 @@ public:
 
     virtual ~Huffman() = default;
 
-    virtual void generateLiteral() = 0;
     void generateLiteralCode();
 
     const std::vector<uint8_t>& getLiteralLength() const;
@@ -35,9 +34,9 @@ public:
     void setMaxCodeLength(uint8_t maxCodeLength);
     uint16_t decodeSymbol(BitReader& reader) const;
     uint16_t searchSymbol(uint16_t code, uint16_t length) const;
+    explicit Huffman(std::size_t literalCount, uint8_t maxCodeLength);
 
 protected:
-    explicit Huffman(std::size_t literalCount, uint8_t maxCodeLength);
 
     std::vector<uint8_t> literalLength;
     std::vector<uint16_t> count;

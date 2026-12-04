@@ -3,6 +3,9 @@
 #include <stdexcept>
 
 DynamicHuffman::DynamicHuffman()
+    : codeLengthTree(std::make_unique<Huffman>(19, 7)),
+      literalLengthTree(std::make_unique<Huffman>(286, 15)),
+      distanceTree(std::make_unique<Huffman>(32, 15))
 {
 }
 
