@@ -3,16 +3,45 @@
 #include <stdexcept>
 
 DynamicHuffman::DynamicHuffman()
-    : codeLengthTree(new FixedHuffman(19, 7)),
-      literalLengthTree(new FixedHuffman(288, 15)),
-      distanceTree(new FixedHuffman(32, 15))
 {
 }
 
-DynamicHuffman::~DynamicHuffman() {
-    delete codeLengthTree;
-    delete literalLengthTree;
-    delete distanceTree;
+DynamicHuffman::~DynamicHuffman() = default;
+
+Huffman* DynamicHuffman::getCodeLengthTree() noexcept {
+    return codeLengthTree.get();
+}
+
+const Huffman* DynamicHuffman::getCodeLengthTree() const noexcept {
+    return codeLengthTree.get();
+}
+
+Huffman* DynamicHuffman::getLiteralLengthTree() noexcept {
+    return literalLengthTree.get();
+}
+
+const Huffman* DynamicHuffman::getLiteralLengthTree() const noexcept {
+    return literalLengthTree.get();
+}
+
+Huffman* DynamicHuffman::getDistanceTree() noexcept {
+    return distanceTree.get();
+}
+
+const Huffman* DynamicHuffman::getDistanceTree() const noexcept {
+    return distanceTree.get();
+}
+
+void DynamicHuffman::setCodeLengthTree(std::unique_ptr<Huffman> tree) noexcept {
+    codeLengthTree = std::move(tree);
+}
+
+void DynamicHuffman::setLiteralLengthTree(std::unique_ptr<Huffman> tree) noexcept {
+    literalLengthTree = std::move(tree);
+}
+
+void DynamicHuffman::setDistanceTree(std::unique_ptr<Huffman> tree) noexcept {
+    distanceTree = std::move(tree);
 }
 
 void DynamicHuffman::readHeader(BitReader& reader) {
@@ -31,7 +60,7 @@ void DynamicHuffman::generateCodeLengthTree(BitReader& reader) {
     codeLengthTree->setMaxCodeLength(7);
     codeLengthTree->setLiteralLength(codeLength);
     codeLengthTree->generateLiteralCode();
-}
+};
 
 void DynamicHuffman::decodeCodeLengths(BitReader& reader) {
 

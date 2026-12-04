@@ -63,7 +63,7 @@ void Deflate::decompressStored(std::vector<uint8_t>& output){
     }
 }
 
-void Deflate::decompressFixedHuffman(std::vector<uint8_t>& output) {   
+void Deflate::decompressHuffman(std::vector<uint8_t>& output) {   
     uint16_t symbol;
     while(true) {
         symbol = litteralTree.decodeSymbol(reader);
@@ -101,9 +101,6 @@ void Deflate::decompressFixedHuffman(std::vector<uint8_t>& output) {
     }
 }
 
-void Deflate::decompressDynamicHuffman(std::vector<uint8_t>& output) {
-    
-}
 
 std::vector<uint8_t> Deflate::decompress() {
     std::vector<uint8_t> output;
@@ -118,11 +115,11 @@ std::vector<uint8_t> Deflate::decompress() {
                 break;
 
             case BlockType::FixedHuffman:
-                decompressFixedHuffman(output);
+                decompressHuffman(output);
                 break;
 
             case BlockType::DynamicHuffman:
-                decompressDynamicHuffman(output);
+                decompressHuffman(output);
                 break;
             
         }

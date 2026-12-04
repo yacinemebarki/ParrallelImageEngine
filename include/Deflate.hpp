@@ -31,8 +31,7 @@ public:
     std::vector<uint8_t> decompress();
 
     void decompressStored(std::vector<uint8_t>& output);
-    void decompressFixedHuffman(std::vector<uint8_t>& output);
-    void decompressDynamicHuffman(std::vector<uint8_t>& output);
+    void decompressHuffman(std::vector<uint8_t>& output);
 
     private:
         BitReader& reader;
