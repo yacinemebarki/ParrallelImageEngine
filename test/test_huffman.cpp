@@ -1,5 +1,4 @@
 #include <gtest/gtest.h>
-
 #include "FixedHuffman.hpp"
 #include "DynamicHuffman.hpp"
 
@@ -22,7 +21,7 @@ TEST(HuffmanTest, FixedTreeGeneratesCodeLengthsAndCodes) {
     EXPECT_EQ(codes[0].length, 8);
 }
 
-TEST(HuffmanTest, DynamicTreeGenerateCodeLengths) {
+TEST(HuffmanTest, DynamicTreeGenerateCodeLengthsAndCodes) {
     DynamicHuffman huffman;
 
     std::vector<uint8_t> input = {0x00, 0x30, 0x20, 0x01, 0x00, 0x00, 0x00, 0x12};
@@ -38,4 +37,35 @@ TEST(HuffmanTest, DynamicTreeGenerateCodeLengths) {
     huffman.generateCodeLengthTree(reader);
 
     EXPECT_EQ(huffman.getCodeLengthTree()->getLiteralLength(), expected);
+}
+
+TEST(HuffmanTest, DynamicTreeDecodesCodeLengthsWithoutGeneratingTrees) {
+    DynamicHuffman huffman;
+    huffman.hlit = 257;
+    huffman.hdist = 1;
+
+    std::vector<uint8_t> codeLengths(19, 0);
+    codeLengths[0] = 1;
+    huffman.getCodeLengthTree()->setLiteralLength(codeLengths);
+    huffman.getCodeLengthTree()->generateLiteralCode();
+
+    const std::vector<uint8_t> data(33, 0);
+    BitReader reader(data);
+    ASSERT_NO_THROW(huffman.decodeCodeLengths(reader));
+    EXPECT_EQ(reader.getPostion(), 258);
+}
+
+TEST(HuffmanTest, DynamicTreeRejectsRepeatAtStart) {
+    DynamicHuffman huffman;
+    huffman.hlit = 257;
+    huffman.hdist = 1;
+
+    std::vector<uint8_t> codeLengths(19, 0);
+    codeLengths[16] = 1;
+    huffman.getCodeLengthTree()->setLiteralLength(codeLengths);
+    huffman.getCodeLengthTree()->generateLiteralCode();
+
+    const std::vector<uint8_t> data = {0};
+    BitReader reader(data);
+    EXPECT_THROW(huffman.decodeCodeLengths(reader), std::runtime_error);
 }
