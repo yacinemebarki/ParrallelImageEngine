@@ -9,11 +9,29 @@ void PngFilter::filterSub(std::vector<uint8_t>& decompressedData, uint32_t curre
 }
 
 void PngFilter::filterUp(std::vector<uint8_t>& decompressedData, uint32_t currentStart, uint32_t previousStart, uint32_t rowSize) {
-    if(previousStart < 0) {
+    if(currentStart == 0) {
         return;
     }
     for(uint32_t i = 9; i < rowSize; i++) {
         decompressedData[i + currentStart] = static_cast<uint8_t> (decompressedData[i + currentStart] + decompressedData[i + previousStart]);
+    }
+}
+
+void PngFilter::filterAvergae(std::vector<uint8_t>& decompressedData, uint32_t currentStart, uint32_t previousStart, uint32_t rowSize, uint32_t bytePerPixel) {
+    if(currentStart == 0) {
+        for(uint32_t i = currentStart + bytePerPixel; i <  rowSize; i++) {
+            decompressedData[i] = static_cast<uint8_t>(decompressedData[i] + decompressedData[i - bytePerPixel]);
+        }
+    }
+    else {
+        for(uint32_t i = 0; i < rowSize; i++) {
+            uint32_t left = 0;
+            if(i >= bytePerPixel) {
+                left = decompressedData[i + currentStart - bytePerPixel];
+            }
+            uint32_t averge = (left + decompressedData[previousStart + i]) / 2;
+            decompressedData[currentStart + i] = static_cast<uint8_t> (decompressedData[i + currentStart] + averge);
+        }
     }
 }
 
@@ -28,6 +46,7 @@ void PngFilter::filter(std::vector<uint8_t>& decompressedData, uint32_t currentS
             filterUp(decompressedData, currentStart, previousStart, rowSize);
             break;
         case 3:
+            filterAvergae(decompressedData, currentStart, previousStart,rowSize, BytePerPixel);
             break;
         case 4:
             break;
