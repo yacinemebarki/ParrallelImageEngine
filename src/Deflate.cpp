@@ -1,8 +1,10 @@
 #include "../include/Deflate.hpp"
 #include <stdexcept>
+#include "../include/DynamicHuffman.hpp"
+#include "../include/FixedHuffman.hpp"
 
-Deflate::Deflate(BitReader& reader, Huffman& litteralTree, Huffman& distanceTree)
-    : reader(reader), litteralTree(litteralTree), distanceTree(distanceTree)
+Deflate::Deflate(BitReader& reader)
+    : reader(reader)
 {
 }
 
@@ -63,10 +65,10 @@ void Deflate::decompressStored(std::vector<uint8_t>& output){
     }
 }
 
-void Deflate::decompressHuffman(std::vector<uint8_t>& output) {   
+void Deflate::decompressHuffman(std::vector<uint8_t>& output, Huffman& literalTree, Huffman& distanceTree) {   
     uint16_t symbol;
     while(true) {
-        symbol = litteralTree.decodeSymbol(reader);
+        symbol = literalTree.decodeSymbol(reader);
         if(symbol == 256) {
             break;
         }
@@ -81,6 +83,9 @@ void Deflate::decompressHuffman(std::vector<uint8_t>& output) {
             len += static_cast<int>(reader.readBits(extrat));
             
             int distanceSymbol = distanceTree.decodeSymbol(reader);
+            if (distanceSymbol >= 30) {
+                throw std::runtime_error("Invalid distance symbol");
+            }
             
             int distance = distanceBase[distanceSymbol];
             int extraDistance = distanceExtra[distanceSymbol];
@@ -105,6 +110,13 @@ void Deflate::decompressHuffman(std::vector<uint8_t>& output) {
 std::vector<uint8_t> Deflate::decompress() {
     std::vector<uint8_t> output;
 
+    FixedHuffman fixedLiteral(288, 15);
+    FixedHuffman fixedDistance(32, 15);
+
+    fixedLiteral.generateLiteral();
+    fixedLiteral.generateLiteralCode();
+    fixedDistance.generateLiteral();
+    fixedDistance.generateLiteralCode();
     while(true) {
         Block block = inspectBlock();
 
@@ -115,11 +127,16 @@ std::vector<uint8_t> Deflate::decompress() {
                 break;
 
             case BlockType::FixedHuffman:
-                decompressHuffman(output);
+                decompressHuffman(output, fixedLiteral, fixedDistance);
                 break;
 
             case BlockType::DynamicHuffman:
-                decompressHuffman(output);
+                DynamicHuffman huffman;
+                huffman.readHeader(reader);   
+                huffman.generateCodeLengthTree(reader);
+                huffman.decodeCodeLengths(reader);
+                huffman.generateTrees();
+                decompressHuffman(output, *huffman.getLiteralLengthTree(), *huffman.getDistanceTree());
                 break;
             
         }

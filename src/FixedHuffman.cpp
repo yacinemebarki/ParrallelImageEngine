@@ -9,6 +9,11 @@ FixedHuffman::FixedHuffman(std::size_t litteralCount, uint8_t maxCodeLength)
 }
 
 void FixedHuffman::generateLiteral() {
+    if (literalLength.size() == 32) {
+        std::fill(literalLength.begin(), literalLength.end(), 5);
+        return;
+    }
+
     for (std::size_t symbol = 0; symbol <= 143; ++symbol) {
         literalLength[symbol] = 8;
     }

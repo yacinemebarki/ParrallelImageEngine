@@ -24,19 +24,17 @@ public:
         std::vector<uint8_t> data;
     };
 
-    explicit Deflate(BitReader& reader, Huffman& litteralTree, Huffman& distanceTree);
+    explicit Deflate(BitReader& reader);
 
     Block inspectBlock();
     static void inspectZlibHeader(const std::vector<uint8_t>& data);
     std::vector<uint8_t> decompress();
 
     void decompressStored(std::vector<uint8_t>& output);
-    void decompressHuffman(std::vector<uint8_t>& output);
+    void decompressHuffman(std::vector<uint8_t>& output, Huffman& literalTree, Huffman& distanceTree);
 
     private:
         BitReader& reader;
-        Huffman& litteralTree;   
-        Huffman& distanceTree;
     public: 
         uint16_t lengthBase[29] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258};
         uint8_t lengthExtra[29] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0};   
