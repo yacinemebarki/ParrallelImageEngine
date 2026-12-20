@@ -1,5 +1,7 @@
 #include "../include/image.hpp"
 #include "../include/ImageMatrix.hpp"
+#include "../include/BitReader.hpp"
+#include "../include/Deflate.hpp"
 #include <stdexcept>
 
 Image::Image(std::string path){
@@ -94,11 +96,16 @@ ImageMatrix Image::toMatrix(){
     ImageType type = checkType(this->data);
     std::vector<uint8_t> compressedData;
     switch(type) {
-        case ImageType::PNG:
+        case ImageType::PNG: {
             this->praseChunk();
             this->setInfo(readPngIhdr(this->chunks[0]));
             compressedData = this->extractIdat();
+            
+            BitReader reader(compressedData);
+            Deflate deflate(reader);            
+            std::vector<uint8_t> decompressedData = deflate.decompress();
             break;
+        }
         case ImageType::JPEG:
             break;
         case ImageType::BMP:
