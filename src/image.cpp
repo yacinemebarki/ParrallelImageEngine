@@ -2,6 +2,8 @@
 #include "../include/ImageMatrix.hpp"
 #include "../include/BitReader.hpp"
 #include "../include/Deflate.hpp"
+#include "../include/pixel.hpp"
+#include "../include/PngFilter.hpp"
 #include <stdexcept>
 
 Image::Image(std::string path){
@@ -92,6 +94,22 @@ std::vector<uint8_t> Image::extractIdat(){
     return compressedData;
 }
 
+uint32_t Image::getChannels() {
+    switch (information.colorType) {
+        case 0: return 1;
+        case 2: return 3;
+        case 3: return 1;
+        case 4: return 2;
+        case 6: return 4;
+        default:
+            throw std::runtime_error("Invalid PNG color type");
+    }
+}
+
+void  Image::buildPixel(std::vector<uint8_t> decompressedData) {
+    
+}
+
 ImageMatrix Image::toMatrix(){
     ImageType type = checkType(this->data);
     std::vector<uint8_t> compressedData;
@@ -104,6 +122,12 @@ ImageMatrix Image::toMatrix(){
             BitReader reader(compressedData);
             Deflate deflate(reader);            
             std::vector<uint8_t> decompressedData = deflate.decompress();
+
+            uint32_t channels = getChannels();
+            uint32_t bytePerPixel = std::max(1u, (information.bitDepth * channels + 7) / 8);
+
+            PngFilter filter;
+            filter.unfilter(decompressedData, information.height, information.width, bytePerPixel);
             break;
         }
         case ImageType::JPEG:
