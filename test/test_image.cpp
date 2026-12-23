@@ -64,7 +64,7 @@ TEST(ImageTest, StoresChunk) {
 TEST(ImageTest, ParsesPngChunks) {
     Image image("main/image.png");
 
-    image.toMatrix();
+    image.praseChunk();
 
     const auto chunks = image.getChunks();
     ASSERT_FALSE(chunks.empty());
