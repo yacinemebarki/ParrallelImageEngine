@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include "ImageMatrix.hpp"
+#include <memory>
 
 enum class ImageType {
     PNG,
@@ -39,7 +40,7 @@ class Image{
     private: ImageMetadata information;
     private: std::vector<PngChunk> chunks;
     public: std::vector<uint8_t> data;
-    public: std::vector<Pixel> pixels;
+    public: std::vector<std::vector<std::unique_ptr<Pixel>>> pixels;
 
     public: Image(std::string path);
     
@@ -52,5 +53,7 @@ class Image{
     std::vector<uint8_t> extractIdat();
 
     private: uint32_t getChannels();
-    void buildPixel(std::vector<uint8_t> decompressedData);
+    void buildPixel(std::vector<uint8_t>& decompressedData);
+    void buildGrayScalePixel(std::vector<uint8_t>& decompressedData);
+    void buildRgbPixel(std::vector<uint8_t>& decompressedData);
 };

@@ -4,6 +4,9 @@
 #include "../include/Deflate.hpp"
 #include "../include/pixel.hpp"
 #include "../include/PngFilter.hpp"
+#include "../include/grayscale.hpp"
+#include "../include/rgb.hpp"
+#include <memory>
 #include <stdexcept>
 
 Image::Image(std::string path){
@@ -106,8 +109,62 @@ uint32_t Image::getChannels() {
     }
 }
 
-void  Image::buildPixel(std::vector<uint8_t> decompressedData) {
-    
+void Image::buildGrayScalePixel(std::vector<uint8_t>& decompressedData) {
+    std::vector<std::unique_ptr<Pixel>> pixelRow;
+
+    for(uint32_t i = 0; i < information.height; i++) {
+        for(uint32_t j = 0; j < information.width; j++) {  
+            uint32_t pos = i * information.width + j;      
+            pixelRow.push_back(std::make_unique<GrayscalePixel>(decompressedData[pos]));
+        }
+
+        pixels.push_back(pixelRow);
+        pixelRow.clear();
+    }    
+}
+
+
+void Image::buildRgbPixel(std::vector<uint8_t>& decompressedData) {
+    std::vector<std::unique_ptr<Pixel>> pixelRow;
+    for (uint32_t i = 0; i < information.height; i++) {
+        for (uint32_t j = 0; j < information.width; j++) {
+
+            uint32_t pos = (i * information.width + j) * 3;
+            if (pos + 2 >= decompressedData.size()) {
+                throw std::runtime_error("Insufficient data to represent a pixel");
+            }
+
+            pixelRow.push_back(std::make_unique<RGBPixel>(decompressedData[pos], decompressedData[pos + 1], decompressedData[pos + 2]));
+        }
+
+        pixels.push_back(std::move(pixelRow));
+        pixelRow.clear();
+    }
+}
+
+
+void  Image::buildPixel(std::vector<uint8_t>& decompressedData) {
+    switch(information.colorType) {
+        case 0:
+            buildGrayScalePixel(decompressedData);
+            break;
+
+        case 2:
+            buildRgbPixel(decompressedData);
+            break;
+
+        case 3:
+            break;
+        
+        case 4:
+            break;
+        
+        case 6:
+            break;
+        
+        default:
+            throw std::runtime_error("this color type dosnt exist");
+    }   
 }
 
 ImageMatrix Image::toMatrix(){
