@@ -11,7 +11,7 @@ IMAGE_UTILS = src/imageUtils.cpp
 DEFLATE = src/Deflate.cpp
 HUFFMAN = src/Huffman.cpp src/FixedHuffman.cpp src/DynamicHuffman.cpp
 BITREADER = src/BitReader.cpp
-PIXEL = src/pixel.cpp
+PIXEL = src/rgb.cpp src/rgba.cpp src/gryascale.cpp src/indexed.cpp src/grayscaleAlpha.cpp
 IMAGEMATRIX = src/ImageMatrix.cpp
 PNGFILTER = src/PngFilter.cpp
 
